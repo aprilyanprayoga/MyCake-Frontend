@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../staff/order_list_page.dart';
+import '../staff/payment_verification_page.dart';
+import '../staff/completed_order_page.dart';
 
 class CashierDashboard extends StatelessWidget {
   const CashierDashboard({super.key});
@@ -15,18 +17,14 @@ class CashierDashboard extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Sign Out'),
-        content: const Text(
-          'Are you sure you want to sign out?',
-        ),
+        content: const Text('Are you sure you want to sign out?'),
         actions: [
           TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Sign Out'),
           ),
         ],
@@ -41,9 +39,14 @@ class CashierDashboard extends StatelessWidget {
   void _openOrderList(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const OrderListPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const OrderListPage()),
+    );
+  }
+
+  void _openPaymentVerification(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const PaymentVerificationPage()),
     );
   }
 
@@ -60,18 +63,12 @@ class CashierDashboard extends StatelessWidget {
         elevation: 0,
         title: const Text(
           'MyCake Cashier',
-          style: TextStyle(
-            color: Colors.black87,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
             onPressed: () => _logout(context),
-            icon: const Icon(
-              Icons.logout,
-              color: Colors.black87,
-            ),
+            icon: const Icon(Icons.logout, color: Colors.black87),
           ),
         ],
       ),
@@ -80,10 +77,7 @@ class CashierDashboard extends StatelessWidget {
         children: [
           Text(
             'Hello, $name!',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -101,11 +95,7 @@ class CashierDashboard extends StatelessWidget {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.storefront,
-                  color: Colors.white,
-                  size: 38,
-                ),
+                Icon(Icons.storefront, color: Colors.white, size: 38),
                 SizedBox(height: 15),
                 Text(
                   'Order Management',
@@ -129,10 +119,7 @@ class CashierDashboard extends StatelessWidget {
 
           const Text(
             "Today's Overview",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 15),
 
@@ -160,12 +147,22 @@ class CashierDashboard extends StatelessWidget {
 
           const Text(
             'Cashier Menu',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 15),
+
+          _menu(
+            context,
+            Icons.check_circle_outline,
+            'Mark as Completed',
+            'Manage orders ready for completion.',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CompletedOrderPage()),
+              );
+            },
+          ),
 
           _menu(
             context,
@@ -180,6 +177,7 @@ class CashierDashboard extends StatelessWidget {
             Icons.verified_outlined,
             'Payment Verification',
             'Review customer payment proofs.',
+            onTap: () => _openPaymentVerification(context),
           ),
 
           _menu(
@@ -218,19 +216,10 @@ class CashierDashboard extends StatelessWidget {
           const SizedBox(height: 15),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 5),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-            ),
-          ),
+          Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
         ],
       ),
     );
@@ -248,30 +237,19 @@ class CashierDashboard extends StatelessWidget {
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 6,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFF7E4E2),
           child: Icon(icon, color: primary),
         ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
-        onTap: onTap ??
+        onTap:
+            onTap ??
             () {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    '$title is not implemented yet.',
-                  ),
-                ),
+                SnackBar(content: Text('$title is not implemented yet.')),
               );
             },
       ),

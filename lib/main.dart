@@ -7,10 +7,12 @@ import 'core/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/product_service.dart';
 import 'services/order_service.dart';
+import 'services/payment_service.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
+import 'providers/payment_provider.dart';
 
 import 'pages/auth/login_page.dart';
 import 'pages/shared/home_screen.dart';
@@ -26,19 +28,23 @@ class MyCakeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        // Secure Storage
         Provider<FlutterSecureStorage>(
           create: (_) => const FlutterSecureStorage(),
         ),
 
+        // Cart Provider
         ChangeNotifierProvider(
           create: (_) => CartProvider(),
         ),
 
+        // API Client
         ProxyProvider<FlutterSecureStorage, ApiClient>(
           update: (_, storage, previous) =>
               previous ?? ApiClient(storage),
         ),
 
+        // Auth Service
         ProxyProvider2<ApiClient, FlutterSecureStorage, AuthService>(
           update: (_, apiClient, storage, previous) =>
               previous ??
@@ -48,6 +54,7 @@ class MyCakeApp extends StatelessWidget {
               ),
         ),
 
+        // Product Service
         ProxyProvider<ApiClient, ProductService>(
           update: (_, apiClient, previous) =>
               previous ??
@@ -62,6 +69,12 @@ class MyCakeApp extends StatelessWidget {
               previous ?? OrderService(apiClient),
         ),
 
+        // Payment Service
+        ProxyProvider<ApiClient, PaymentService>(
+          update: (_, apiClient, previous) =>
+              previous ?? PaymentService(apiClient),
+        ),
+
         // Order Provider
         ChangeNotifierProxyProvider<OrderService, OrderProvider>(
           create: (context) => OrderProvider(
@@ -71,6 +84,16 @@ class MyCakeApp extends StatelessWidget {
               previous ?? OrderProvider(service),
         ),
 
+        // Payment Provider
+        ChangeNotifierProxyProvider<PaymentService, PaymentProvider>(
+          create: (context) => PaymentProvider(
+            context.read<PaymentService>(),
+          ),
+          update: (_, service, previous) =>
+              previous ?? PaymentProvider(service),
+        ),
+
+        // Auth Provider
         ChangeNotifierProxyProvider<AuthService, AuthProvider>(
           create: (context) {
             return AuthProvider(

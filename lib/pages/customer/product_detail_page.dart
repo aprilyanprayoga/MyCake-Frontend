@@ -101,7 +101,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ? Image.network(
                       product.imageUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           const Center(
                         child: Icon(
                           Icons.cake_rounded,

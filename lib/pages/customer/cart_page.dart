@@ -78,7 +78,7 @@ class CartPage extends StatelessWidget {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(20),
                   itemCount: cart.items.length,
-                  separatorBuilder: (_, __) =>
+                  separatorBuilder: (_, _) =>
                       const SizedBox(height: 14),
                   itemBuilder: (context, index) {
                     final item = cart.items[index];
@@ -103,7 +103,7 @@ class CartPage extends StatelessWidget {
                                   ? Image.network(
                                       product.imageUrl!,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
+                                      errorBuilder: (_, _, _) =>
                                           const Icon(
                                         Icons.cake_rounded,
                                         color: primary,

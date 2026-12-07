@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 
 import '../models/order.dart';
 import '../services/order_service.dart';
@@ -10,18 +10,19 @@ class OrderProvider extends ChangeNotifier {
   OrderProvider(this.orderService);
 
   List<Order> _orders = [];
+  Order? _selectedOrder;
+
   String? _selectedStatus;
   bool _isLoading = false;
   String? _errorMessage;
+  int? _processingOrderId;
 
   List<Order> get orders => _orders;
+  Order? get selectedOrder => _selectedOrder;
   String? get selectedStatus => _selectedStatus;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-
-  Future<Order> fetchOrderById(int id) async {
-    return await orderService.getOrderById(id);
-  }
+  int? get processingOrderId => _processingOrderId;
 
   Future<void> fetchOrders({String? status}) async {
     _selectedStatus = status;
@@ -30,9 +31,7 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _orders = await orderService.getOrders(
-        status: status,
-      );
+      _orders = await orderService.getOrders(status: status);
     } on DioException catch (error) {
       _errorMessage = _extractError(error);
     } catch (error) {
@@ -43,8 +42,74 @@ class OrderProvider extends ChangeNotifier {
     }
   }
 
+  // FETCH ORDER BY ID
+  Future<Order> fetchOrderById(int orderId) async {
+    _isLoading = true;
+    _errorMessage = null;
+    _selectedOrder = null;
+    notifyListeners();
+
+    try {
+      final result = await orderService.getOrders();
+
+      final order = result.firstWhere(
+        (order) => order.id == orderId,
+      );
+
+      _selectedOrder = order;
+
+      return order;
+    } on DioException catch (error) {
+      _errorMessage = _extractError(error);
+      rethrow;
+    } catch (error) {
+      _errorMessage = error.toString();
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> refresh() async {
     await fetchOrders(status: _selectedStatus);
+  }
+
+  Future<bool> completeOrder(int orderId) async {
+    if (_processingOrderId != null) return false;
+
+    _processingOrderId = orderId;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await orderService.completeOrder(orderId);
+
+      _orders.removeWhere(
+        (order) => order.id == orderId,
+      );
+
+      if (_selectedOrder?.id == orderId) {
+        _selectedOrder = null;
+      }
+
+      return true;
+    } on DioException catch (error) {
+      _errorMessage = _extractError(error);
+      return false;
+    } catch (error) {
+      _errorMessage = error.toString();
+      return false;
+    } finally {
+      _processingOrderId = null;
+      notifyListeners();
+    }
+  }
+
+  void clearSelectedOrder() {
+    _selectedOrder = null;
+    _errorMessage = null;
+    notifyListeners();
   }
 
   String _extractError(DioException error) {
