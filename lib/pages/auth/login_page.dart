@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mycake_fe/pages/auth/register_page.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/error_handler.dart';
@@ -161,7 +162,12 @@ class _LoginPageState extends State<LoginPage> {
 
                   TextButton(
                     onPressed: () {
-                      // Register navigation will be connected later.
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const RegisterPage()
+                          ),
+                        );
                     },
                     child: const Text(
                       "Don't have an account? Sign Up",
