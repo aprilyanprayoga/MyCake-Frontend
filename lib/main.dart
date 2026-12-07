@@ -3,9 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'core/api_client.dart';
+
 import 'services/auth_service.dart';
 import 'services/product_service.dart';
+import 'services/order_service.dart';
+
 import 'providers/auth_provider.dart';
+import 'providers/cart_provider.dart';
+import 'providers/order_provider.dart';
 
 import 'pages/auth/login_page.dart';
 import 'pages/shared/home_screen.dart';
@@ -23,6 +28,10 @@ class MyCakeApp extends StatelessWidget {
       providers: [
         Provider<FlutterSecureStorage>(
           create: (_) => const FlutterSecureStorage(),
+        ),
+
+        ChangeNotifierProvider(
+          create: (_) => CartProvider(),
         ),
 
         ProxyProvider<FlutterSecureStorage, ApiClient>(
@@ -45,6 +54,21 @@ class MyCakeApp extends StatelessWidget {
               ProductService(
                 dio: apiClient.dio,
               ),
+        ),
+
+        // Order Service
+        ProxyProvider<ApiClient, OrderService>(
+          update: (_, apiClient, previous) =>
+              previous ?? OrderService(apiClient),
+        ),
+
+        // Order Provider
+        ChangeNotifierProxyProvider<OrderService, OrderProvider>(
+          create: (context) => OrderProvider(
+            context.read<OrderService>(),
+          ),
+          update: (_, service, previous) =>
+              previous ?? OrderProvider(service),
         ),
 
         ChangeNotifierProxyProvider<AuthService, AuthProvider>(

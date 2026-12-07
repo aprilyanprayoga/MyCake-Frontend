@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import '../../models/product.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/product_service.dart';
+import 'product_detail_page.dart';
+import 'cart_summary_bar.dart';
 
 class CakeColors {
   static const background = Color(0xFFFFF9F5);
@@ -21,8 +23,7 @@ class CustomerHomePage extends StatefulWidget {
   const CustomerHomePage({super.key});
 
   @override
-  State<CustomerHomePage> createState() =>
-      _CustomerHomePageState();
+  State<CustomerHomePage> createState() => _CustomerHomePageState();
 }
 
 class _CustomerHomePageState extends State<CustomerHomePage> {
@@ -156,7 +157,13 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               ],
             ),
           ),
-          bottomNavigationBar: _buildBottomNavigation(),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CartSummaryBar(),
+              _buildBottomNavigation(),
+            ],
+          ),
           floatingActionButton: null,
           appBar: null,
         );
@@ -167,9 +174,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
   Widget _buildHome(String name) {
     return RefreshIndicator(
       color: CakeColors.primary,
-      onRefresh: () => _loadProducts(
-        search: _searchController.text,
-      ),
+      onRefresh: () => _loadProducts(search: _searchController.text),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -254,14 +259,8 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
         onChanged: _onSearchChanged,
         decoration: const InputDecoration(
           hintText: 'Search your favorite cake...',
-          hintStyle: TextStyle(
-            color: CakeColors.muted,
-            fontSize: 13,
-          ),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            color: CakeColors.primary,
-          ),
+          hintStyle: TextStyle(color: CakeColors.muted, fontSize: 13),
+          prefixIcon: Icon(Icons.search_rounded, color: CakeColors.primary),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 17),
         ),
@@ -381,9 +380,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
       return const SliverFillRemaining(
         hasScrollBody: false,
         child: Center(
-          child: CircularProgressIndicator(
-            color: CakeColors.primary,
-          ),
+          child: CircularProgressIndicator(color: CakeColors.primary),
         ),
       );
     }
@@ -410,9 +407,8 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton(
-                  onPressed: () => _loadProducts(
-                    search: _searchController.text,
-                  ),
+                  onPressed: () =>
+                      _loadProducts(search: _searchController.text),
                   child: const Text('Try Again'),
                 ),
               ],
@@ -460,108 +456,116 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
     final isAvailable = product.stock > 0;
     final imageUrl = product.imageUrl;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              color: CakeColors.pink,
-              child: imageUrl != null && imageUrl.isNotEmpty
-                  ? Image.network(
-                      imageUrl,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductDetailPage(product: product),
+          ),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                color: CakeColors.pink,
+                child: imageUrl != null && imageUrl.isNotEmpty
+                    ? Image.network(
+                        imageUrl,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(
+                            Icons.cake_rounded,
+                            size: 65,
+                            color: CakeColors.primary,
+                          );
+                        },
+                      )
+                    : const Center(
+                        child: Icon(
                           Icons.cake_rounded,
                           size: 65,
                           color: CakeColors.primary,
-                        );
-                      },
-                    )
-                  : const Center(
-                      child: Icon(
-                        Icons.cake_rounded,
-                        size: 65,
-                        color: CakeColors.primary,
-                      ),
-                    ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: CakeColors.dark,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  product.description ?? 'No description available',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: CakeColors.muted,
-                    fontSize: 10,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  priceFormatter.format(product.price),
-                  style: const TextStyle(
-                    color: CakeColors.primary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        isAvailable
-                            ? 'Stock: ${product.stock}'
-                            : 'Out of stock',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: isAvailable ? CakeColors.muted : Colors.red,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: CakeColors.dark,
+                      fontSize: 13,
                     ),
-                    if (isAvailable)
-                      const Icon(
-                        Icons.add_circle_rounded,
-                        color: CakeColors.primary,
-                        size: 23,
-                      )
-                    else
-                      const Icon(
-                        Icons.remove_circle_outline_rounded,
-                        color: CakeColors.muted,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    product.description ?? 'No description available',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: CakeColors.muted,
+                      fontSize: 10,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    priceFormatter.format(product.price),
+                    style: const TextStyle(
+                      color: CakeColors.primary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          isAvailable
+                              ? 'Stock: ${product.stock}'
+                              : 'Out of stock',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: isAvailable ? CakeColors.muted : Colors.red,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        isAvailable
+                            ? Icons.add_circle_rounded
+                            : Icons.remove_circle_outline_rounded,
+                        color: isAvailable
+                            ? CakeColors.primary
+                            : CakeColors.muted,
                         size: 23,
                       ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

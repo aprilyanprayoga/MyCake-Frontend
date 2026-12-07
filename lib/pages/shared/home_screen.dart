@@ -1,11 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../customer/customer_home_page.dart';
 import '../admin/admin_dashboard.dart';
 import '../cashier/cashier_dashboard.dart';
-import '../customer/customer_home_page.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -35,11 +34,9 @@ class HomeScreen extends StatelessWidget {
             return const CustomerHomePage();
 
           default:
-            return Scaffold(
+            return const Scaffold(
               body: Center(
-                child: Text(
-                  'Unknown role: ${user.role}',
-                ),
+                child: Text('Invalid user role.'),
               ),
             );
         }
