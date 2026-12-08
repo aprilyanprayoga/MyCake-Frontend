@@ -1,5 +1,3 @@
-
-
 import '../core/api_client.dart';
 import '../models/order.dart';
 
@@ -30,6 +28,13 @@ class OrderService {
   Future<void> completeOrder(int orderId) async {
     await apiClient.dio.patch(
       '/api/orders/$orderId/complete',
+    );
+  }
+
+  // Soft delete: pesanan masuk Trash dan bisa di-restore admin.
+  Future<void> deleteOrder(int orderId) async {
+    await apiClient.dio.delete(
+      '/api/orders/$orderId',
     );
   }
 }

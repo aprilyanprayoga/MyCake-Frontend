@@ -106,6 +106,37 @@ class OrderProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> deleteOrder(int orderId) async {
+    if (_processingOrderId != null) return false;
+
+    _processingOrderId = orderId;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await orderService.deleteOrder(orderId);
+
+      _orders.removeWhere(
+        (order) => order.id == orderId,
+      );
+
+      if (_selectedOrder?.id == orderId) {
+        _selectedOrder = null;
+      }
+
+      return true;
+    } on DioException catch (error) {
+      _errorMessage = _extractError(error);
+      return false;
+    } catch (error) {
+      _errorMessage = error.toString();
+      return false;
+    } finally {
+      _processingOrderId = null;
+      notifyListeners();
+    }
+  }
+
   void clearSelectedOrder() {
     _selectedOrder = null;
     _errorMessage = null;

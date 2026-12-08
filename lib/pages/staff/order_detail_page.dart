@@ -144,10 +144,98 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           _buildOrderItems(order),
           const SizedBox(height: 16),
           _buildPaymentSummary(order),
+          const SizedBox(height: 16),
+          _buildDeleteButton(order),
           const SizedBox(height: 24),
         ],
       ),
     );
+  }
+
+  Widget _buildDeleteButton(Order order) {
+    return Selector<OrderProvider, bool>(
+      selector: (_, provider) => provider.processingOrderId == order.id,
+      builder: (context, isProcessing, _) {
+        return OutlinedButton.icon(
+          onPressed: isProcessing ? null : () => _deleteOrder(order),
+          icon: isProcessing
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.delete_outline),
+          label: const Text('Delete Order'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.red,
+            side: const BorderSide(color: Colors.red),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteOrder(Order order) async {
+    // Pesanan yang masih berjalan akan dibatalkan dan stoknya dikembalikan
+    // oleh backend sebelum masuk Trash.
+    final isActive =
+        order.status != 'completed' && order.status != 'cancelled';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Order'),
+        content: Text(
+          isActive
+              ? 'Order #${order.id} is still active. Deleting it will '
+                  'cancel the order, return the stock, and move it to trash.'
+              : 'Move order #${order.id} to trash?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    final provider = context.read<OrderProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    final success = await provider.deleteOrder(order.id);
+
+    if (!mounted) return;
+
+    if (success) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Order moved to trash.')),
+      );
+      navigator.pop();
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.errorMessage ?? 'Failed to delete order.',
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildOrderHeader(Order order) {
