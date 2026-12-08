@@ -2,15 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../providers/payment_provider.dart';
+import '../../providers/recap_provider.dart';
+import '../admin/product_management_page.dart';
 import '../staff/order_list_page.dart';
 import '../staff/payment_verification_page.dart';
 import '../staff/completed_order_page.dart';
+import '../staff/recap_screen.dart';
 
-class CashierDashboard extends StatelessWidget {
+class CashierDashboard extends StatefulWidget {
   const CashierDashboard({super.key});
 
+  @override
+  State<CashierDashboard> createState() => _CashierDashboardState();
+}
+
+class _CashierDashboardState extends State<CashierDashboard> {
   static const Color primary = Color(0xFFB86F75);
   static const Color background = Color(0xFFF7F5F4);
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _loadOverview();
+    });
+  }
+
+  // Ringkasan hari ini: jumlah pesanan (recap) dan pembayaran
+  // yang menunggu verifikasi.
+  void _loadOverview() {
+    context.read<RecapProvider>().fetchToday();
+    context.read<PaymentProvider>().fetchPayments();
+  }
 
   Future<void> _logout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -36,18 +62,13 @@ class CashierDashboard extends StatelessWidget {
     await context.read<AuthProvider>().logout();
   }
 
-  void _openOrderList(BuildContext context) {
+  void _navigate(BuildContext context, Widget page) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const OrderListPage()),
-    );
-  }
-
-  void _openPaymentVerification(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const PaymentVerificationPage()),
-    );
+      MaterialPageRoute(builder: (_) => page),
+    ).then((_) {
+      if (mounted) _loadOverview();
+    });
   }
 
   @override
@@ -84,6 +105,7 @@ class CashierDashboard extends StatelessWidget {
             'Welcome to your cashier workspace.',
             style: TextStyle(color: Colors.grey),
           ),
+
           const SizedBox(height: 25),
 
           Container(
@@ -121,23 +143,33 @@ class CashierDashboard extends StatelessWidget {
             "Today's Overview",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
+
           const SizedBox(height: 15),
 
           Row(
             children: [
               Expanded(
-                child: _summaryCard(
-                  icon: Icons.receipt_long,
-                  title: 'Orders Today',
-                  value: '-',
+                child: Consumer<RecapProvider>(
+                  builder: (context, recap, _) => _summaryCard(
+                    icon: Icons.receipt_long,
+                    title: 'Orders Today',
+                    value: recap.todayRecap == null
+                        ? '-'
+                        : recap.todayRecap!.totalOrders.toString(),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _summaryCard(
-                  icon: Icons.payments_outlined,
-                  title: 'Pending Payments',
-                  value: '-',
+                child: Consumer<PaymentProvider>(
+                  builder: (context, payment, _) => _summaryCard(
+                    icon: Icons.payments_outlined,
+                    title: 'Pending Payments',
+                    value: payment.errorMessage != null ||
+                            (payment.isLoading && payment.payments.isEmpty)
+                        ? '-'
+                        : payment.payments.length.toString(),
+                  ),
                 ),
               ),
             ],
@@ -149,6 +181,7 @@ class CashierDashboard extends StatelessWidget {
             'Cashier Menu',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
+
           const SizedBox(height: 15),
 
           _menu(
@@ -156,12 +189,7 @@ class CashierDashboard extends StatelessWidget {
             Icons.check_circle_outline,
             'Mark as Completed',
             'Manage orders ready for completion.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CompletedOrderPage()),
-              );
-            },
+            onTap: () => _navigate(context, const CompletedOrderPage()),
           ),
 
           _menu(
@@ -169,7 +197,7 @@ class CashierDashboard extends StatelessWidget {
             Icons.receipt_long,
             'Order List',
             'View and manage customer orders.',
-            onTap: () => _openOrderList(context),
+            onTap: () => _navigate(context, const OrderListPage()),
           ),
 
           _menu(
@@ -177,21 +205,26 @@ class CashierDashboard extends StatelessWidget {
             Icons.verified_outlined,
             'Payment Verification',
             'Review customer payment proofs.',
-            onTap: () => _openPaymentVerification(context),
-          ),
-
-          _menu(
-            context,
-            Icons.check_circle_outline,
-            'Mark as Completed',
-            'Manage orders ready for completion.',
+            onTap: () => _navigate(context, const PaymentVerificationPage()),
           ),
 
           _menu(
             context,
             Icons.inventory_2_outlined,
-            'Manage Products',
-            'View and manage product availability.',
+            'Product Management',
+            'Manage products and stock.',
+            onTap: () => _navigate(context, const ProductManagementPage()),
+          ),
+
+          _menu(
+            context,
+            Icons.analytics_outlined,
+            'Business Recap',
+            "View today's orders and revenue",
+            onTap: () => _navigate(
+              context,
+              const RecapScreen(isAdmin: false),
+            ),
           ),
         ],
       ),
@@ -230,12 +263,13 @@ class CashierDashboard extends StatelessWidget {
     IconData icon,
     String title,
     String subtitle, {
-    VoidCallback? onTap,
+    required VoidCallback onTap,
   }) {
     return Card(
       color: Colors.white,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
@@ -245,13 +279,7 @@ class CashierDashboard extends StatelessWidget {
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
-        onTap:
-            onTap ??
-            () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$title is not implemented yet.')),
-              );
-            },
+        onTap: onTap,
       ),
     );
   }
