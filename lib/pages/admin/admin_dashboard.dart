@@ -4,6 +4,15 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 
+import '../staff/order_list_page.dart';
+import '../staff/payment_verification_page.dart';
+import '../staff/completed_order_page.dart';
+import '../staff/recap_screen.dart';
+
+import 'product_management_page.dart';
+import 'trash_page.dart';
+
+
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
 
@@ -38,6 +47,13 @@ class AdminDashboard extends StatelessWidget {
     await context.read<AuthProvider>().logout();
   }
 
+  void _navigate(BuildContext context, Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = context.select<AuthProvider, String>(
@@ -59,7 +75,10 @@ class AdminDashboard extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () => _logout(context),
-            icon: const Icon(Icons.logout),
+            icon: const Icon(
+              Icons.logout,
+              color: Colors.black87,
+            ),
           ),
         ],
       ),
@@ -67,82 +86,107 @@ class AdminDashboard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Welcome, $name',
+            'Welcome, $name!',
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 6),
+
           const Text(
             'Manage your MyCake application.',
             style: TextStyle(color: Colors.grey),
           ),
+
           const SizedBox(height: 25),
 
-          const Text(
-            'Administration',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+          _sectionTitle('Order Management'),
+
+          _menu(
+            context,
+            Icons.receipt_long,
+            'Order List',
+            'View and manage customer orders',
+            () => _navigate(
+              context,
+              const OrderListPage(),
             ),
           ),
+
+          _menu(
+            context,
+            Icons.payments_outlined,
+            'Payment Verification',
+            'Verify customer payment proofs',
+            () => _navigate(
+              context,
+              const PaymentVerificationPage(),
+            ),
+          ),
+
+          _menu(
+            context,
+            Icons.check_circle_outline,
+            'Completed Orders',
+            'View completed customer orders',
+            () => _navigate(
+              context,
+              const CompletedOrderPage(),
+            ),
+          ),
+
           const SizedBox(height: 15),
+
+          _sectionTitle('Administration'),
 
           _menu(
             context,
             Icons.inventory_2_outlined,
             'Product Management',
-            'Manage cakes and stock',
-            () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      const AdminFeaturePage(
-                    title: 'Product Management',
-                  ),
-                ),
-              );
-            },
-          ),
-
-          _menu(
-            context,
-            Icons.people_outline,
-            'User Management',
-            'Manage application users',
-            () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      const AdminFeaturePage(
-                    title: 'User Management',
-                  ),
-                ),
-              );
-            },
+            'Manage products and stock',
+            () => _navigate(
+              context,
+              const ProductManagementPage(),
+            ),
           ),
 
           _menu(
             context,
             Icons.bar_chart_outlined,
-            'Reports',
-            'View business reports',
-            () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      const AdminFeaturePage(
-                    title: 'Reports',
-                  ),
-                ),
-              );
-            },
+            'Recap',
+            'View revenue, products and orders across dates',
+            () => _navigate(
+              context,
+              const RecapScreen(isAdmin: true,),
+            ),
+          ),
+
+          _menu(
+            context,
+            Icons.delete_outline,
+            'Trash',
+            'Restore deleted orders and products',
+            () => _navigate(
+              context,
+              const TrashPage(),
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -158,7 +202,14 @@ class AdminDashboard extends StatelessWidget {
       color: Colors.white,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 6,
+        ),
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFF7E4E2),
           child: Icon(icon, color: primary),
@@ -172,25 +223,6 @@ class AdminDashboard extends StatelessWidget {
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
-      ),
-    );
-  }
-}
-
-class AdminFeaturePage extends StatelessWidget {
-  final String title;
-
-  const AdminFeaturePage({
-    super.key,
-    required this.title,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text('$title - Coming Soon'),
       ),
     );
   }
