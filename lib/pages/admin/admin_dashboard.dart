@@ -129,8 +129,8 @@ class AdminDashboard extends StatelessWidget {
           _menu(
             context,
             Icons.check_circle_outline,
-            'Completed Orders',
-            'View completed customer orders',
+            'Mark as Completed',
+            'Complete confirmed customer orders',
             () => _navigate(
               context,
               const CompletedOrderPage(),

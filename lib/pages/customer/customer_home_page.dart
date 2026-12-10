@@ -9,6 +9,8 @@ import '../../providers/auth_provider.dart';
 import '../../services/product_service.dart';
 import 'product_detail_page.dart';
 import 'cart_summary_bar.dart';
+import 'orders_page.dart';
+import 'profile_page.dart';
 
 class CakeColors {
   static const background = Color(0xFFFFF9F5);
@@ -151,18 +153,14 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               index: _selectedIndex,
               children: [
                 _buildHome(user.name),
-                _buildPlaceholder('Explore'),
-                _buildPlaceholder('My Orders'),
-                _buildPlaceholder('Profile'),
+                const OrdersPage(),
+                const ProfilePage(),
               ],
             ),
           ),
           bottomNavigationBar: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
-              const CartSummaryBar(),
-              _buildBottomNavigation(),
-            ],
+            children: [const CartSummaryBar(), _buildBottomNavigation()],
           ),
           floatingActionButton: null,
           appBar: null,
@@ -210,7 +208,6 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                       ],
                     ),
                   ),
-                  _iconButton(Icons.notifications_none_rounded, () {}),
                   const SizedBox(width: 10),
                   _iconButton(Icons.logout_rounded, () => _logout(context)),
                 ],
@@ -570,19 +567,6 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
     );
   }
 
-  Widget _buildPlaceholder(String title) {
-    return Center(
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: CakeColors.dark,
-        ),
-      ),
-    );
-  }
-
   Widget _iconButton(IconData icon, VoidCallback onPressed) {
     return Container(
       decoration: BoxDecoration(
@@ -599,7 +583,6 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
   Widget _buildBottomNavigation() {
     const items = [
       (Icons.home_rounded, 'Home'),
-      (Icons.explore_outlined, 'Explore'),
       (Icons.receipt_long_outlined, 'Orders'),
       (Icons.person_outline_rounded, 'Profile'),
     ];
@@ -630,6 +613,10 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                   setState(() {
                     _selectedIndex = index;
                   });
+
+                  if (index == 0) {
+                    _loadProducts(search: _searchController.text);
+                  }
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(

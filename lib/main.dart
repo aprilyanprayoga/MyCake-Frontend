@@ -18,6 +18,7 @@ import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/payment_provider.dart';
 import 'providers/trash_provider.dart';
+import 'providers/customer_order_provider.dart';
 import 'providers/product_provider.dart';
 import 'providers/recap_provider.dart';
 
@@ -134,6 +135,13 @@ class MyCakeApp extends StatelessWidget {
               PaymentProvider(context.read<PaymentService>()),
           update: (_, service, previous) =>
               previous ?? PaymentProvider(service),
+        ),
+
+        ChangeNotifierProvider(
+          create: (context) => CustomerOrderProvider(
+            orderService: context.read<OrderService>(),
+            paymentService: context.read<PaymentService>(),
+          ),
         ),
 
         // Auth Provider
